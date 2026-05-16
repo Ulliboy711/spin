@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROBLOX LUCKY SPIN</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <meta name="google-signin-client_id" content="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+  <div class="bg-glow"></div>
+
+  <header class="site-header">
+    <div class="logo-badge">🎰</div>
+    <div class="header-text">
+      <h1 class="site-title">ROBLOX LUCKY SPIN</h1>
+      <p class="site-subtitle">Spin the wheel and win amazing rewards</p>
+    </div>
+    <div class="header-right" id="headerRight">
+      <button class="btn-outline" id="btnOpenLogin">Sign In</button>
+      <button class="btn-gold"    id="btnOpenRegister">Register</button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <section class="wheel-section">
+      <div class="pointer-wrap">
+        <div class="pointer">▼</div>
+      </div>
+
+      <div class="wheel-outer" id="wheelOuter">
+        <div class="wheel-ring"></div>
+        <canvas id="wheelCanvas"></canvas>
+        <div class="wheel-center">
+          <div class="wheel-center-inner">🎡</div>
+        </div>
+      </div>
+
+      <div class="spins-card">
+        <div class="spins-card-row">
+          <span class="spins-label">🎯 Spins left today</span>
+          <span class="spins-count" id="spinsLeft">3</span>
+        </div>
+        <div class="spins-bar-bg">
+          <div class="spins-bar" id="spinsBar"></div>
+        </div>
+        <p class="spins-limit-note">Daily limit: 3 spins &bull; Resets at midnight</p>
+      </div>
+
+      <div class="spin-controls">
+        <button class="spin-btn" id="spinBtn">
+          <span class="spin-btn-text">SPIN!</span>
+          <span class="spin-btn-shine"></span>
+        </button>
+        <div class="status-text" id="statusText">Ready to spin</div>
+        <div class="cooldown-bar-wrap" id="cooldownWrap" style="display:none">
+          <div class="cooldown-bar" id="cooldownBar"></div>
+          <span class="cooldown-label" id="cooldownLabel">5s</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <h2 class="history-title">🏆 Recent Winners</h2>
+      <div class="history-list" id="historyList">
+        <div class="history-item">
+          <span class="history-avatar">👾</span>
+          <span class="history-player">Player123</span>
+          <span class="history-won">won</span>
+          <span class="history-prize cash">2x Cash</span>
+        </div>
+        <div class="history-item">
+          <span class="history-avatar">🤖</span>
+          <span class="history-player">NoobMaster</span>
+          <span class="history-won">won</span>
+          <span class="history-prize robux">Robux 250</span>
+        </div>
+        <div class="history-item">
+          <span class="history-avatar">🦊</span>
+          <span class="history-player">ShadowX</span>
+          <span class="history-won">won</span>
+          <span class="history-prize carpet">Flying Carpet</span>
+        </div>
+        <div class="history-item rare">
+          <span class="history-avatar">💀</span>
+          <span class="history-player">DarkKnight99</span>
+          <span class="history-won">won</span>
+          <span class="history-prize headless">Headless Horseman</span>
+          <span class="rare-badge">RARE!</span>
+        </div>
+        <div class="history-item ultra">
+          <span class="history-avatar">🌟</span>
+          <span class="history-player">xX_God_Xx</span>
+          <span class="history-won">won</span>
+          <span class="history-prize admin">Admin Panel</span>
+          <span class="rare-badge ultra-badge">ULTRA RARE!</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Demo reward system UI &bull; Not affiliated with Roblox Corporation</p>
+  </footer>
+
+  <div class="modal-overlay" id="registerOverlay">
+    <div class="modal auth-modal">
+      <div class="modal-glow"></div>
+      <button class="modal-close" id="registerClose">✕</button>
+      <div class="auth-logo">🎮</div>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-subtitle">Join the game and start spinning!</p>
+
+      <div class="google-btn-wrap" id="googleRegisterBtn"></div>
+      <div class="auth-divider">
+        <span class="divider-line"></span>
+        <span class="divider-text">or continue with email</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <div id="registerForm">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input type="text" class="form-input" id="reg-username" placeholder="CoolPlayer123" maxlength="20" />
+          </div>
+          <span class="field-error" id="err-reg-username"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="form-input" id="reg-email" placeholder="you@example.com" />
+          </div>
+          <span class="field-error" id="err-reg-email"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="reg-password" placeholder="Min 6 characters" />
+            <button type="button" class="toggle-pw" id="toggleRegPw">👁</button>
+          </div>
+          <span class="field-error" id="err-reg-password"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="reg-confirm" placeholder="Repeat password" />
+            <button type="button" class="toggle-pw" id="toggleRegConfirmPw">👁</button>
+          </div>
+          <span class="field-error" id="err-reg-confirm"></span>
+        </div>
+        <div class="form-check">
+          <input type="checkbox" id="reg-terms" />
+          <label for="reg-terms">I agree to the <a href="#" class="auth-link">Terms of Service</a></label>
+        </div>
+        <span class="field-error" id="err-reg-terms"></span>
+        <button class="auth-submit-btn" id="registerSubmit">
+          <span id="registerBtnText">Create Account</span>
+        </button>
+        <p class="auth-switch">Already have an account? <a href="#" class="auth-link" id="switchToLogin">Sign In</a></p>
+      </div>
+
+      <div class="auth-success" id="registerSuccess" style="display:none">
+        <div class="success-icon">🎉</div>
+        <h3 class="success-title">Welcome aboard!</h3>
+        <p class="success-msg" id="registerSuccessMsg"></p>
+        <button class="auth-submit-btn" id="registerSuccessClose">Start Spinning!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="loginOverlay">
+    <div class="modal auth-modal">
+      <div class="modal-glow"></div>
+      <button class="modal-close" id="loginClose">✕</button>
+      <div class="auth-logo">🔑</div>
+      <h2 class="auth-title">Welcome Back!</h2>
+      <p class="auth-subtitle">Sign in to track your rewards</p>
+
+      <div class="google-btn-wrap" id="googleLoginBtn"></div>
+      <div class="auth-divider">
+        <span class="divider-line"></span>
+        <span class="divider-text">or sign in with email</span>
+        <span class="divider-line"></span>
+      </div>
+
+      <div id="loginForm">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" class="form-input" id="login-email" placeholder="you@example.com" />
+          </div>
+          <span class="field-error" id="err-login-email"></span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" class="form-input" id="login-password" placeholder="Your password" />
+            <button type="button" class="toggle-pw" id="toggleLoginPw">👁</button>
+          </div>
+          <span class="field-error" id="err-login-password"></span>
+        </div>
+        <span class="field-error" id="err-login-general"></span>
+        <button class="auth-submit-btn" id="loginSubmit">
+          <span id="loginBtnText">Sign In</span>
+        </button>
+        <p class="auth-switch">New here? <a href="#" class="auth-link" id="switchToRegister">Create account</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="googleSuccessOverlay">
+    <div class="modal auth-modal google-success-modal">
+      <div class="modal-glow google-glow"></div>
+      <button class="modal-close" id="googleSuccessClose">✕</button>
+      <div class="google-success-header">
+        <img id="googleAvatarLarge" src="" alt="avatar" class="google-avatar-large" />
+        <div class="google-verified-badge">✓ Google Verified</div>
+      </div>
+      <h2 class="auth-title" id="googleSuccessTitle">Welcome!</h2>
+      <p class="auth-subtitle" id="googleSuccessSubtitle">You are now signed in</p>
+      <div class="google-profile-card">
+        <div class="profile-row">
+          <span class="profile-key">👤 Name</span>
+          <span class="profile-val" id="gp-name">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">✉️ Email</span>
+          <span class="profile-val" id="gp-email">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">🆔 Google ID</span>
+          <span class="profile-val profile-id" id="gp-id">—</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">🔐 Auth</span>
+          <span class="profile-val google-auth-badge">Google OAuth 2.0</span>
+        </div>
+      </div>
+      <div class="security-note">
+        <span class="security-icon">🛡️</span>
+        <span>No password was collected. Your login is secured by Google.</span>
+      </div>
+      <button class="auth-submit-btn google-submit-btn" id="googleSuccessStart">🎰 Let's Spin!</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="rewardModal">
+      <div class="modal-glow"></div>
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-header">
+        <div class="modal-prize-img" id="modalPrizeImg"></div>
+        <div class="modal-badge-wrap" id="modalBadgeWrap"></div>
+      </div>
+      <h2 class="modal-title">🎉 YOU WON!</h2>
+      <div class="modal-prize" id="modalPrize"></div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <button class="claim-btn" id="claimBtn"><span>✅ CLAIM REWARD</span></button>
+        <button class="close-btn" id="closeBtn">Close</button>
+      </div>
+      <div class="modal-confetti" id="modalConfetti"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="limitOverlay">
+    <div class="modal limit-modal">
+      <div class="limit-icon">⏳</div>
+      <h2 class="modal-title" style="color:#fbbf24">No Spins Left!</h2>
+      <p class="modal-desc">You have used all <strong style="color:#fff">3 spins</strong> for today.<br>Come back tomorrow!</p>
+      <button class="close-btn limit-close-btn" id="limitClose">Got it</button>
+    </div>
+  </div>
+
+  <div id="prizeAssets" style="display:none">
+    <img id="img-flying-carpet" src="https://img.icons8.com/fluency/200/magic-carpet.png"          alt="" crossorigin="anonymous"/>
+    <img id="img-2x-cash"       src="https://img.icons8.com/fluency/200/money-bag.png"             alt="" crossorigin="anonymous"/>
+    <img id="img-nothing"       src="https://img.icons8.com/fluency/200/sad-but-relieved-face.png" alt="" crossorigin="anonymous"/>
+    <img id="img-robux"         src="https://img.icons8.com/fluency/200/diamond.png"               alt="" crossorigin="anonymous"/>
+    <img id="img-headless"      src="https://img.icons8.com/fluency/200/skull.png"                 alt="" crossorigin="anonymous"/>
+    <img id="img-admin"         src="https://img.icons8.com/fluency/200/lightning-bolt.png"        alt="" crossorigin="anonymous"/>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
